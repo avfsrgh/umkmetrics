@@ -9,7 +9,7 @@ if (window.emailjs && typeof window.emailjs.init === 'function') {
   console.error('[UMKMetrics] EmailJS SDK gagal dimuat.');
 }
 
-window.addEventListener('load', () => {
+(() => {
   const originalSaveEvaluasi = window.saveEvaluasi;
   if (typeof originalSaveEvaluasi !== 'function') {
     console.error('[UMKMetrics] saveEvaluasi tidak ditemukan; integrasi n8n tidak diaktifkan.');
@@ -71,8 +71,7 @@ window.addEventListener('load', () => {
     const composite = data && data.composite ? data.composite : {};
     const scores = result.scores || (data && data.scores) || {};
     const status = String(result.status_keputusan || composite.category || '--');
-    const isIntervention = status.toUpperCase().includes('BUTUH INTERVENSI');
-    const isError = !!window._lastN8nError || isIntervention;
+    const isError = !!window._lastN8nError;
     const scoreFallback = Number.isFinite(Number(composite.composite))
       ? Number(composite.composite) * 100
       : Number(composite.scoreOn5) * 20;
@@ -184,7 +183,7 @@ window.addEventListener('load', () => {
     });
     modal.querySelector('#n8n-send-email-btn').addEventListener('click', sendEvaluationEmail);
   };
-});
+})();
 
 async function sendEvaluationEmail(event) {
   const button = event.currentTarget;
